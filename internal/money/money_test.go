@@ -47,16 +47,23 @@ func TestFormatBRL(t *testing.T) {
 		wantErr bool
 	}{
 		{"saldo simples", 1000, "R$ 10,00", false},
+		{"milhao", 150000000, "R$ 1.500.000,00", false},
+		{"negativo", -3679, "-R$ 36,79", false},
+		{"zero", 0, "R$ 0,00", false},
+		{"só centavos", 5, "R$ 0,05", false},
+		{"um centavo negativo", -1, "-R$ 0,01", false},
 	}
 
 	for _, tt := range tests {
 
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := formatBRL(tt.in)
+			got := FormatBRL(tt.in)
+			// if !tt.wantErr {
+			// 	t.Fatalf("ParseBRL(%d), esperava erro? %v", tt.in, tt.wantErr)
 
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("ParseBRL(%d) erro = %v, esperava erro? %v retornou %q", tt.in, err, tt.wantErr, got)
-
+			// }
+			if !tt.wantErr && got != tt.want {
+				t.Errorf("ParseBRL(%d) = %q, quero %q", tt.in, got, tt.want)
 			}
 
 		})

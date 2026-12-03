@@ -43,7 +43,34 @@ func ParseBRL(s string) (int64, error) {
 
 }
 
-func formatBRL(int64) (string, error) {
+func FormatBRL(val int64) string {
 
-	return "", nil
+	var positive int64
+
+	if val < 0 {
+		positive = val * -1
+
+	} else {
+		positive = val
+
+	}
+
+	unit := positive / 100
+	cents := positive % 100
+
+	mil := strconv.FormatInt(unit, 10)
+	if len(mil) > 3 {
+		for i := 0; i < len(mil)-1; i++ {
+			if 
+			
+		}
+	}
+
+	newStr := fmt.Sprintf("R$ %d,%02d", unit, cents)
+
+	if val < 0 {
+		return "-" + newStr
+	}
+
+	return newStr
 }
