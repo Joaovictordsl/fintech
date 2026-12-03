@@ -2,21 +2,65 @@ package money
 
 import "testing"
 
-func TestDobro(t *testing.T) {
+func TestParseBRL(t *testing.T) {
 	tests := []struct {
-		name string
-		in   int
-		want int
+		name    string
+		in      string
+		want    int64
+		wantErr bool
 	}{
-		{"positivo", 2, 4},
-		{"zero", 0, 0},
-		{"negativo", -3, -6},
+		{"saldo simples", "R$ 10,00", 1000, false},
+		{"com milhar", "R$ 1.020,62", 102062, false},
+		{"negativo", "-R$ 36,79", -3679, false},
+		{"só centavos", "R$ 0,05", 5, false},
+		{"milhões", "R$ 1.234.567,89", 123456789, false},
+		{"um centavo negativo", "-R$ 0,01", -1, false},
+		{"vazio", "", 0, true},
+		{"sem R$", "10,00", 0, true},
+		{"texto", "R$ abc", 0, true},
+		{"sem centavos", "R$ 10", 0, true},
+		{"um dígito nos centavos", "R$ 10,5", 0, true},
 	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Dobro(tt.in); got != tt.want {
-				t.Errorf("Dobro(%d) = %d, quero %d", tt.in, got, tt.want)
+			got, err := ParseBRL(tt.in)
+
+			// 1) o erro apareceu (ou não) como esperado?
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParseBRL(%q) erro = %v, esperava erro? %v retornou %d", tt.in, err, tt.wantErr, got)
+
+			}
+			// 2) se era para dar certo, o valor bate?
+			if !tt.wantErr && got != tt.want {
+				t.Errorf("ParseBRL(%q) = %d, quero %d", tt.in, got, tt.want)
 			}
 		})
 	}
+}
+
+func TestFormatBRL(t *testing.T) {
+	tests := []struct {
+		name    string
+		in      int64
+		want    string
+		wantErr bool
+	}{
+		{"saldo simples", 1000, "R$ 10,00", false},
+	}
+
+	for _, tt := range tests {
+
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := formatBRL(tt.in)
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParseBRL(%d) erro = %v, esperava erro? %v retornou %q", tt.in, err, tt.wantErr, got)
+
+			}
+
+		})
+
+	}
+
 }
