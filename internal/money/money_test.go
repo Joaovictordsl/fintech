@@ -59,11 +59,11 @@ func TestFormatBRL(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := FormatBRL(tt.in)
 			// if !tt.wantErr {
-			// 	t.Fatalf("ParseBRL(%d), esperava erro? %v", tt.in, tt.wantErr)
+			// 	t.Fatalf("FormatBRL(%d), esperava erro? %v", tt.in, tt.wantErr)
 
 			// }
 			if !tt.wantErr && got != tt.want {
-				t.Errorf("ParseBRL(%d) = %q, quero %q", tt.in, got, tt.want)
+				t.Errorf("FormatBRL(%d) = %q, quero %q", tt.in, got, tt.want)
 			}
 
 		})

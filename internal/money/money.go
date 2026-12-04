@@ -59,14 +59,16 @@ func FormatBRL(val int64) string {
 	cents := positive % 100
 
 	mil := strconv.FormatInt(unit, 10)
-	if len(mil) > 3 {
-		for i := 0; i < len(mil)-1; i++ {
-			if 
-			
+	result := ""
+	for i := 0; i < len(mil); i++ {
+		faltam := len(mil) - i
+		if i != 0 && faltam%3 == 0 {
+			result += "."
 		}
+		result += string(mil[i])
 	}
 
-	newStr := fmt.Sprintf("R$ %d,%02d", unit, cents)
+	newStr := fmt.Sprintf("R$ %s,%02d", result, cents)
 
 	if val < 0 {
 		return "-" + newStr
