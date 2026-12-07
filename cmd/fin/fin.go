@@ -29,6 +29,8 @@ func main() {
 	}
 
 	result := summary.Calculate(txs)
-	fmt.Printf("Income: %s\nOutcome: %s\nBalance: %s\n", money.FormatBRL(result.InCents), money.FormatBRL(result.OutCents), money.FormatBRL(result.Balance))
-
+	fmt.Printf("%-12s%15d\n", "Quantity:", result.Quantity)
+	fmt.Printf("%-12s%15s\n", "Income:", money.FormatBRL(result.InCents))
+	fmt.Printf("%-12s%15s\n", "Outcome:", money.FormatBRL(result.OutCents))
+	fmt.Printf("%-12s%15s\n", "Balance:", money.FormatBRL(result.Balance))
 }
