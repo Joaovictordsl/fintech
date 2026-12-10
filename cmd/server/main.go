@@ -2,16 +2,34 @@ package main
 
 import (
 	"encoding/json"
+	"fintech/internal/importer"
+	"fintech/internal/summary"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 )
 
-type Balance struct {
-	Balance int64 `json:"saldo_centavos"`
-}
-
 func main() {
+
+	if len(os.Args) < 2 {
+		fmt.Println("uso: server <arquivo.csv>")
+		os.Exit(1)
+	}
+
+	file, err := os.Open(os.Args[1])
+	if err != nil {
+		log.Fatalf("abrindo arquivo: %v", err)
+	}
+
+	txs, err := importer.XP{}.Import(file)
+	if err != nil {
+		log.Fatalf("erro ao importar arquivo: %v", err)
+	}
+
+	defer file.Close()
+
+	result := summary.Calculate(txs)
 
 	http.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 
@@ -19,18 +37,27 @@ func main() {
 
 	})
 
-	http.HandleFunc("GET /saldo", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("GET /transactions", func(w http.ResponseWriter, r *http.Request) {
 
 		w.Header().Set("Content-Type", "application/json")
 
-		balance := Balance{
-			Balance: 12345,
-		}
-		if err := json.NewEncoder(w).Encode(&balance); err != nil {
+		if err := json.NewEncoder(w).Encode(&txs); err != nil {
 			http.Error(w, "erro", http.StatusInternalServerError)
 			return
 
 		}
+	})
+
+	http.HandleFunc("GET /summary", func(w http.ResponseWriter, r *http.Request) {
+
+		w.Header().Set("Content-Type", "application/json")
+
+		if err := json.NewEncoder(w).Encode(&result); err != nil {
+			http.Error(w, "erro", http.StatusInternalServerError)
+			return
+
+		}
+
 	})
 
 	fmt.Println("servidor ouvindo em :8080")

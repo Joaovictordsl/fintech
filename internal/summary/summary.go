@@ -3,10 +3,10 @@ package summary
 import "fintech/internal/transaction"
 
 type Summary struct {
-	Quantity int
-	InCents  int64
-	OutCents int64
-	Balance  int64
+	Quantity int   `json:"quantity"`
+	InCents  int64 `json:"in_cents"`
+	OutCents int64 `json:"out_cents"`
+	Balance  int64 `json:"balance_cents"`
 }
 
 func Calculate(txs []transaction.Transaction) Summary {
