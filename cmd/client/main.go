@@ -59,9 +59,4 @@ func main() {
 	fmt.Printf("Outcome:  %15s\n", money.FormatBRL(sum.OutCents))
 	fmt.Printf("Balance:  %15s\n", money.FormatBRL(sum.Balance))
 
-	// reais := balance.Balance / 100
-	// centavos := balance.Balance % 100
-
-	// fmt.Printf("Balance: R$ %d,%02d\n", reais, centavos)
-
 }
