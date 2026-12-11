@@ -5,4 +5,4 @@ CREATE TABLE IF NOT EXISTS transactions (
     amount_cents BIGINT NOT NULL,
     balance_after_cents BIGINT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-)
+);
