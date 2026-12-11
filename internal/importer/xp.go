@@ -6,6 +6,7 @@ import (
 	"fintech/internal/transaction"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 )
 
@@ -26,8 +27,8 @@ func parseDateTime(date, hour string) (time.Time, error) {
 
 func (x XP) Import(r io.Reader) ([]transaction.Transaction, error) {
 	reader := csv.NewReader(r)
-	reader.Comma = ';'         // a XP separa colunas com ; e não com ,
-	reader.FieldsPerRecord = 5 // toda linha tem que ter 5 colunas, senão é erro
+	reader.Comma = ';'
+	reader.FieldsPerRecord = 5
 
 	// lê e descarta o cabeçalho
 	if _, err := reader.Read(); err != nil {
@@ -35,7 +36,7 @@ func (x XP) Import(r io.Reader) ([]transaction.Transaction, error) {
 	}
 
 	var txs []transaction.Transaction
-	line := 1 // o cabeçalho foi a linha 1
+	line := 1
 
 	for {
 		record, err := reader.Read()
@@ -52,6 +53,8 @@ func (x XP) Import(r io.Reader) ([]transaction.Transaction, error) {
 			return nil, fmt.Errorf("linha %d: %w", line, err)
 		}
 
+		description := strings.ReplaceAll(record[2], "\x00", "")
+
 		amount, err := money.ParseBRL(record[3])
 		if err != nil {
 			return nil, fmt.Errorf("linha %d: %w", line, err)
@@ -63,7 +66,7 @@ func (x XP) Import(r io.Reader) ([]transaction.Transaction, error) {
 
 		tx := transaction.Transaction{
 			Date:              date,
-			Description:       record[2],
+			Description:       description,
 			AmountCents:       amount,
 			BalanceAfterCents: balance,
 		}

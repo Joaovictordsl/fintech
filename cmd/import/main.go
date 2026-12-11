@@ -36,6 +36,6 @@ func main() {
 	}
 
 	defer store.Close()
-	fmt.Println("conectado!")
+	fmt.Println(store.SaveTransactions(context.Background(), txs))
 
 }

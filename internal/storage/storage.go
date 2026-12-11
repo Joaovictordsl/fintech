@@ -33,5 +33,21 @@ func (s *Store) Close() {
 
 func (s *Store) SaveTransactions(ctx context.Context, txs []transaction.Transaction) error {
 
-	return nil
+	dbTx, err := s.conn.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("iniciando transação: %w", err)
+	}
+	defer dbTx.Rollback(ctx)
+
+	for _, t := range txs {
+		_, err := dbTx.Exec(ctx,
+			"INSERT INTO transactions (occurred_at, description, amount_cents, balance_after_cents) VALUES ($1, $2, $3, $4)",
+			t.Date, t.Description, t.AmountCents, t.BalanceAfterCents)
+		if err != nil {
+			return fmt.Errorf("salvando %q: %w", t.Description, err)
+		}
+
+	}
+
+	return dbTx.Commit(ctx)
 }
