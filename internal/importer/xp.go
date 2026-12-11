@@ -15,9 +15,12 @@ type XP struct{}
 func parseDateTime(date, hour string) (time.Time, error) {
 
 	result := date + " " + hour
-
 	layout := "02/01/06 15:04:05"
-	t, err := time.Parse(layout, result)
+	loc, err := time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		return time.Time{}, fmt.Errorf("erro ao carregar local: %w", err)
+	}
+	t, err := time.ParseInLocation(layout, result, loc)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("data %q inválida: %w", result, err)
 	}

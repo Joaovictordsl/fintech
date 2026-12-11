@@ -6,6 +6,11 @@ import (
 )
 
 func TestParseDateTime(t *testing.T) {
+	loc, err := time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		t.Fatalf("carregando fuso: %v", err)
+	}
+
 	tests := []struct {
 		name    string
 		date    string
@@ -13,8 +18,8 @@ func TestParseDateTime(t *testing.T) {
 		want    time.Time
 		wantErr bool
 	}{
-		{"normal", "02/12/26", "18:37:04", time.Date(2026, 12, 2, 18, 37, 4, 0, time.UTC), false},
-		{"meia-noite", "01/01/26", "00:00:00", time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), false},
+		{"normal", "02/12/26", "18:37:04", time.Date(2026, 12, 2, 18, 37, 4, 0, loc), false},
+		{"meia-noite", "01/01/26", "00:00:00", time.Date(2026, 1, 1, 0, 0, 0, 0, loc), false},
 		{"dia inválido", "32/12/26", "10:00:00", time.Time{}, true},
 		{"hora inválida", "02/12/26", "25:00:00", time.Time{}, true},
 		{"vazio", "", "", time.Time{}, true},
