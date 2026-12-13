@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fintech/internal/importer"
+	"fintech/internal/storage"
 	"fintech/internal/summary"
 	"fmt"
 	"log"
@@ -30,6 +32,13 @@ func main() {
 	defer file.Close()
 
 	result := summary.Calculate(txs)
+
+	store, err := storage.New(context.Background(), os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatalf("erro de conexão: %v", err)
+	}
+
+	defer store.Close()
 
 	http.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 
