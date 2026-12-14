@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fintech/internal/importer"
 	"fintech/internal/storage"
-	"fintech/internal/summary"
 	"fmt"
 	"log"
 	"net/http"
@@ -30,8 +29,6 @@ func main() {
 	}
 
 	defer file.Close()
-
-	result := summary.Calculate(txs)
 
 	store, err := storage.New(context.Background(), os.Getenv("DATABASE_URL"))
 	if err != nil {
@@ -61,11 +58,15 @@ func main() {
 
 		w.Header().Set("Content-Type", "application/json")
 
-		if err := json.NewEncoder(w).Encode(&result); err != nil {
+		sum, err := store.Summary(r.Context())
+
+		if err != nil {
+			log.Printf("calculando resumo: %v", err)
 			http.Error(w, "erro", http.StatusInternalServerError)
 			return
 
 		}
+		json.NewEncoder(w).Encode(&sum)
 
 	})
 
